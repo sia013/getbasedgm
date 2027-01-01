@@ -585,6 +585,11 @@
       balances = {}; allowance = null;
       refreshBalances().then(scheduleQuote);
     });
+    // App-level connect/disconnect from the top bar (no accountsChanged fires).
+    window.addEventListener("gm-wallet-changed", function () {
+      balances = {}; allowance = null;
+      refreshBalances().then(scheduleQuote);
+    });
   }
 
   updateButton();

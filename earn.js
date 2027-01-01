@@ -677,6 +677,7 @@
   var eth = wallet() && wallet().provider();
   if (eth && eth.on) {
     eth.on("accountsChanged", function () { allowance = null; loadAll(); });
+    window.addEventListener("gm-wallet-changed", function () { allowance = null; loadAll(); });
   }
   renderPosition();
   loadAll();

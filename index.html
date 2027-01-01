@@ -88,9 +88,14 @@
   .small{color:var(--muted);font-size:14px;line-height:1.55}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all}
   section.card{margin-top:14px}
-  ul.feed{list-style:none;margin:10px 0 0;padding:0}
-  ul.feed li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-size:14px;flex-wrap:wrap}
-  ul.feed a{color:var(--base);font-weight:700;text-decoration:none}
+  .walletWrap{position:relative}
+  .walletMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;min-width:210px;padding:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 38px #2b160033;display:none}
+  .walletMenu.show{display:block}
+  .walletMenu button,.walletMenu a{display:block;width:100%;text-align:left;border:0;background:transparent;
+    padding:10px 12px;border-radius:10px;font:inherit;font-weight:800;color:var(--ink);text-decoration:none;cursor:pointer}
+  .walletMenu button:hover,.walletMenu a:hover{background:var(--inputBg)}
+  .walletMenu .danger{color:var(--bad)}
   .pill{display:inline-block;background:#12805c1a;color:var(--ok);border:1px solid #12805c44;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900}
   footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px;line-height:1.6}
   footer a{color:var(--base)}
@@ -200,8 +205,6 @@
   .gmHero .sunWrap{margin:0}
   .gmHero #gmBtn{width:min(230px,58vw);font-size:clamp(48px,10vw,72px)}
   .gmHero .hint{text-align:left;margin:14px 0 0}
-  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}
-  .twoCol section.card{margin-top:0}
   .marketGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
   .marketCard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
   .marketCard .sym{font-size:19px;font-weight:950}
@@ -224,7 +227,6 @@
     .content{padding:18px 14px 104px}
     .gmHero{grid-template-columns:1fr;text-align:center;padding:24px 18px;justify-items:center}
     .gmHero .hint{text-align:center}
-    .twoCol{grid-template-columns:1fr}
     .bottomNav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:30;gap:4px;
       background:var(--card);border:1px solid var(--line);border-radius:22px;padding:7px;backdrop-filter:blur(12px);box-shadow:0 14px 34px #2b160033}
     .bottomNav .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:16px;font-size:12px}
@@ -254,7 +256,14 @@
     <h1 id="pageTitle">GM</h1>
     <div class="headerBtns">
       <button id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
-      <button class="walletBtn" id="walletBtn" type="button">Connect wallet</button>
+      <div class="walletWrap">
+        <button class="walletBtn" id="walletBtn" type="button" aria-haspopup="menu" aria-expanded="false">Connect wallet</button>
+        <div class="walletMenu" id="walletMenu" role="menu" aria-label="Wallet menu">
+          <button id="copyAddr" type="button" role="menuitem">Copy address</button>
+          <a id="walletScan" href="#" target="_blank" rel="noopener noreferrer" role="menuitem">View on Basescan ↗</a>
+          <button id="disconnectBtn" class="danger" type="button" role="menuitem">Disconnect</button>
+        </div>
+      </div>
     </div>
   </header>
   <div class="content">
@@ -296,16 +305,6 @@
     </div>
   </div>
 
-  <div class="twoCol">
-  <section class="card">
-    <h2>Global feed</h2>
-    <p class="small" id="globalNote">Loading…</p>
-    <ul class="feed" id="globalFeed"></ul>
-    <h2 style="margin-top:22px">Your recent GMs</h2>
-    <ul class="feed" id="feed"></ul>
-    <p class="small" id="feedEmpty">No GMs yet.</p>
-  </section>
-
   <section class="card">
     <h2>Leaderboard</h2>
     <table class="board" id="board" style="display:none">
@@ -314,7 +313,6 @@
     </table>
     <p class="small" id="boardEmpty">No verified GMs yet.</p>
   </section>
-  </div>
   </section>
 
   <section class="panel" id="panel-swap">
@@ -489,6 +487,24 @@
   var account = null;
   var onchain = null; // { hasGMedToday, streak, total, globalGms, globalUsers } from the GM contract
   var walletBtn = document.getElementById("walletBtn");
+  var walletMenu = document.getElementById("walletMenu");
+  var DISCONNECTED_KEY = "gm-wallet-disconnected";
+  function userDisconnected(){
+    try { return localStorage.getItem(DISCONNECTED_KEY) === "1"; } catch(e){ return false; }
+  }
+  function setUserDisconnected(v){
+    try {
+      if (v) localStorage.setItem(DISCONNECTED_KEY, "1");
+      else localStorage.removeItem(DISCONNECTED_KEY);
+    } catch(e){}
+  }
+  function notifyWalletChanged(){
+    try { window.dispatchEvent(new Event("gm-wallet-changed")); } catch(e){}
+  }
+  function closeWalletMenu(){
+    walletMenu.classList.remove("show");
+    walletBtn.setAttribute("aria-expanded", "false");
+  }
   var gmBtn = document.getElementById("gmBtn");
   var statusEl = document.getElementById("status");
 
@@ -538,21 +554,13 @@
           ? "GM done for today (UTC). Next GM in " + utcCountdown() + "."
           : "No GM yet today — tap the sun.");
     document.getElementById("walletAddr").textContent = account || "Not connected";
-    walletBtn.textContent = account ? short(account) : "Connect wallet";
-    var feed = document.getElementById("feed");
-    feed.innerHTML = "";
-    s.feed.slice(0,10).forEach(function(item){
-      var li = document.createElement("li");
-      var left = document.createElement("span");
-      left.textContent = "☀️ GM · " + new Date(item.at).toLocaleString();
-      var a = document.createElement("a");
-      a.href = "https://basescan.org/tx/" + item.hash;
-      a.target = "_blank"; a.rel = "noopener noreferrer";
-      a.textContent = short(item.hash) + " ↗";
-      li.appendChild(left); li.appendChild(a);
-      feed.appendChild(li);
-    });
-    document.getElementById("feedEmpty").style.display = total ? "none" : "block";
+    walletBtn.textContent = account ? short(account) + " ▾" : "Connect wallet";
+    if (!account){
+      document.getElementById("walletBal").textContent = "Base mainnet · chain 8453";
+      closeWalletMenu();
+    } else {
+      document.getElementById("walletScan").href = "https://basescan.org/address/" + account;
+    }
   }
   function provider(){ return window.ethereum || null; }
   function noWallet(){
@@ -617,9 +625,27 @@
     var accounts = await eth.request({ method:"eth_requestAccounts" });
     if (!accounts || !accounts.length) throw new Error("No account returned by wallet.");
     account = accounts[0];
+    setUserDisconnected(false);
     await ensureBase(eth);
-    render(); refreshBalance(eth); refreshOnchain();
+    render(); refreshBalance(eth); refreshOnchain(); notifyWalletChanged();
     return account;
+  }
+  // App-level disconnect: injected wallets can't always be force-disconnected
+  // from site permissions, so we clear local state, remember the choice (no
+  // silent reconnect on reload), and try wallet_revokePermissions if offered.
+  async function disconnect(){
+    setUserDisconnected(true);
+    account = null;
+    onchain = null;
+    closeWalletMenu();
+    render();
+    notifyWalletChanged();
+    setStatus("Wallet disconnected. Tap Connect wallet to reconnect.", "ok");
+    var eth = provider();
+    if (eth){
+      try { await eth.request({ method:"wallet_revokePermissions", params:[{ eth_accounts:{} }] }); }
+      catch(e){ /* not supported by every wallet — app state is already cleared */ }
+    }
   }
   function friendlyError(e){
     if (e && e.code === 4001) return "You declined the request in your wallet. No GM was sent.";
@@ -650,30 +676,12 @@
     });
   });
 
-  // ---- Global feed + leaderboard ----
-  async function loadGlobal(){
-    var note = document.getElementById("globalNote");
+  // ---- Leaderboard ----
+  async function loadLeaderboard(){
     try {
       var res = await fetch("/api/gm", { headers: { "Accept": "application/json" } });
       var data = await res.json();
-      if (!data.configured){
-        note.textContent = "Feed warming up — your GM still counts onchain.";
-        return;
-      }
-      note.textContent = data.stats.totalGms + " verified GMs from " + data.stats.uniqueWallets + " wallet" + (data.stats.uniqueWallets === 1 ? "" : "s") + " on Base.";
-      var feed = document.getElementById("globalFeed");
-      feed.innerHTML = "";
-      data.feed.forEach(function(item){
-        var li = document.createElement("li");
-        var left = document.createElement("span");
-        left.textContent = "☀️ " + short(item.address) + " · " + new Date(item.at).toLocaleString();
-        var a = document.createElement("a");
-        a.href = "https://basescan.org/tx/" + item.hash;
-        a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = short(item.hash) + " ↗";
-        li.appendChild(left); li.appendChild(a);
-        feed.appendChild(li);
-      });
+      if (!data.configured) return;
       var body = document.getElementById("boardBody");
       body.innerHTML = "";
       data.leaderboard.forEach(function(row, i){
@@ -694,7 +702,7 @@
       document.getElementById("board").style.display = data.leaderboard.length ? "table" : "none";
       document.getElementById("boardEmpty").style.display = data.leaderboard.length ? "none" : "block";
     } catch(e){
-      note.textContent = "Couldn't load feed.";
+      document.getElementById("boardEmpty").textContent = "Couldn't load leaderboard.";
     }
   }
 
@@ -731,11 +739,32 @@
   });
 
   walletBtn.addEventListener("click", async function(){
+    if (account){
+      var open = walletMenu.classList.toggle("show");
+      walletBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      return;
+    }
     try {
       await connect();
       if (account) setStatus("Wallet connected: <span class=\"mono\">" + account + "</span> — now tap the sun to GM.", "ok");
     } catch(e){ setStatus(friendlyError(e), "bad"); }
   });
+  document.addEventListener("click", function(e){
+    if (!e.target.closest(".walletWrap")) closeWalletMenu();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") closeWalletMenu();
+  });
+  document.getElementById("copyAddr").addEventListener("click", async function(){
+    if (!account) return;
+    try {
+      await navigator.clipboard.writeText(account);
+      this.textContent = "Address copied ✓";
+      var btn = this;
+      setTimeout(function(){ btn.textContent = "Copy address"; closeWalletMenu(); }, 900);
+    } catch(e){ closeWalletMenu(); }
+  });
+  document.getElementById("disconnectBtn").addEventListener("click", function(){ disconnect(); });
 
   gmBtn.addEventListener("click", async function(){
     var eth = provider();
@@ -783,12 +812,12 @@
       showShare(onchain ? Math.max(onchain.streak, computeStreak(s.days)) : computeStreak(s.days));
       setStatus("GM! ☀️ " + (receipt ? "Confirmed on Base." : "Sent — confirmation is taking a little longer than usual.") +
         "<br><a href=\"https://basescan.org/tx/" + hash + "\" target=\"_blank\" rel=\"noopener noreferrer\">View your GM on Basescan ↗</a>", "ok");
-      // Record to the global feed; the server re-verifies the tx onchain.
+      // Record for the leaderboard; the server re-verifies the tx onchain.
       fetch("/api/gm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ hash: hash, address: account })
-      }).then(function(){ loadGlobal(); }).catch(function(){});
+      }).then(function(){ loadLeaderboard(); }).catch(function(){});
     } catch(e){
       setStatus(friendlyError(e), "bad");
     } finally {
@@ -799,14 +828,17 @@
   var eth = provider();
   if (eth && eth.on){
     eth.on("accountsChanged", function(accounts){
+      if (userDisconnected()){ account = null; onchain = null; render(); notifyWalletChanged(); return; }
       account = accounts && accounts.length ? accounts[0] : null;
       onchain = null;
       render();
+      notifyWalletChanged();
       if (account){ refreshBalance(eth); refreshOnchain(); }
     });
     eth.on("chainChanged", function(){ if (account) refreshBalance(eth); });
-    // Silent reconnect if the wallet already authorized this site.
-    eth.request({ method:"eth_accounts" }).then(function(accounts){
+    // Silent reconnect if the wallet already authorized this site — unless
+    // the user explicitly disconnected in the app.
+    if (!userDisconnected()) eth.request({ method:"eth_accounts" }).then(function(accounts){
       if (accounts && accounts.length){ account = accounts[0]; render(); refreshBalance(eth); refreshOnchain(); }
     }).catch(function(){});
   }
@@ -814,13 +846,14 @@
   window.__gmWallet = {
     getAccount: function(){ return account; },
     connect: connect,
+    disconnect: disconnect,
     ensureBase: ensureBase,
     provider: provider,
     waitReceipt: waitReceipt,
     dataSuffix: DATA_SUFFIX
   };
   render();
-  loadGlobal();
+  loadLeaderboard();
 })();
 </script>
 <script>

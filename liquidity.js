@@ -803,6 +803,7 @@
   var eth = wallet() && wallet().provider();
   if (eth && eth.on) {
     eth.on("accountsChanged", function () { increaseTarget = null; loadAll(); });
+    window.addEventListener("gm-wallet-changed", function () { increaseTarget = null; loadAll(); });
   }
   renderPoolInfo();
   loadAll();
