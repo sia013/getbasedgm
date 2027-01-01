@@ -234,25 +234,22 @@
 
   // ---- rendering ----
   function renderMarkets() {
-    var rows = ASSETS.map(function (a) {
+    var cards = ASSETS.map(function (a) {
       var m = marketOf(a);
-      if (!m) return "<tr><td><strong>" + a.sym + "</strong></td><td colspan=\"5\">Loading…</td></tr>";
+      if (!m) return "<div class=\"marketCard\"><div class=\"sym\">" + a.sym + "</div><p class=\"small\">Loading…</p></div>";
       var suppliedUsd = Number(formatUnits(m.totalSupplied, a.decimals, 18)) * m.priceUsd;
       var borrowedUsd = Number(formatUnits(m.totalVariableDebt, a.decimals, 18)) * m.priceUsd;
       var avail = m.totalSupplied > m.totalVariableDebt ? m.totalSupplied - m.totalVariableDebt : 0n;
       var availUsd = Number(formatUnits(avail, a.decimals, 18)) * m.priceUsd;
-      return "<tr><td><strong>" + a.sym + "</strong><br><span class=\"small\">" + fmtUsd(m.priceUsd) + "</span></td>" +
-        "<td class=\"num\">" + pct(rayToApy(m.liquidityRate)) + "</td>" +
-        "<td class=\"num\">" + pct(rayToApy(m.variableBorrowRate)) + "</td>" +
-        "<td class=\"num\">" + fmtUsd(suppliedUsd) + "<br><span class=\"small\">avail. " + fmtUsd(availUsd) + "</span></td>" +
-        "<td class=\"num\">" + fmtUsd(borrowedUsd) + "</td>" +
-        "<td class=\"num\">" + (m.ltv / 100) + "% / " + (m.liqThreshold / 100) + "%</td></tr>";
+      return "<div class=\"marketCard\"><div class=\"sym\">" + a.sym + "</div>" +
+        "<div class=\"price\">" + fmtUsd(m.priceUsd) + "</div>" +
+        "<div class=\"apyRow\"><div><div class=\"apyK\">Supply APY</div><div class=\"apyV\">" + pct(rayToApy(m.liquidityRate)) + "</div></div>" +
+        "<div style=\"text-align:right\"><div class=\"apyK\">Borrow APY</div><div class=\"apyV borrow\">" + pct(rayToApy(m.variableBorrowRate)) + "</div></div></div>" +
+        "<div class=\"meta\">Supplied " + fmtUsd(suppliedUsd) + " · Borrowed " + fmtUsd(borrowedUsd) +
+        "<br>Available " + fmtUsd(availUsd) + " · LTV " + (m.ltv / 100) + "% / Liq. " + (m.liqThreshold / 100) + "%</div></div>";
     }).join("");
-    marketEl.innerHTML =
-      "<table class=\"board earnTable\"><thead><tr><th>Asset</th><th class=\"num\">Supply APY</th>" +
-      "<th class=\"num\">Borrow APY</th><th class=\"num\">Total supplied</th><th class=\"num\">Total borrowed</th>" +
-      "<th class=\"num\">Max LTV / Liq. threshold</th></tr></thead><tbody>" + rows + "</tbody></table>" +
-      "<p class=\"small\" style=\"margin-top:8px\">Live from Aave V3 contracts on Base. APYs are variable and change with market conditions. ETH and WETH share the same Aave reserve.</p>";
+    marketEl.innerHTML = "<div class=\"marketGrid\">" + cards + "</div>" +
+      "<p class=\"small\" style=\"margin-top:10px\">APYs variable · ETH/WETH share one reserve.</p>";
   }
 
   function hfLabel(hf) {
@@ -261,10 +258,10 @@
   }
   function renderPosition() {
     if (!account()) {
-      posEl.innerHTML = "<p class=\"small\">Connect your wallet to see your Aave position, health factor and borrowing power.</p>";
+      posEl.innerHTML = "<p class=\"small\">Connect wallet.</p>";
       return;
     }
-    if (!position) { posEl.innerHTML = "<p class=\"small\">Loading your Aave position…</p>"; return; }
+    if (!position) { posEl.innerHTML = "<p class=\"small\">Loading…</p>"; return; }
     var lines = RESERVES.map(function (r) {
       var a = ASSETS.filter(function (x) { return x.reserve === r && !x.native; })[0] ||
               ASSETS.filter(function (x) { return x.reserve === r; })[0];
@@ -286,7 +283,7 @@
       "<div class=\"row\"><span class=\"k\">Health factor</span><span class=\"v\">" + hfLabel(position.healthFactor) + hfWarn + "</span></div>" +
       lines + "</div>" +
       (position.debtUsd > 0
-        ? "<p class=\"small\">If your health factor falls below 1.0, Aave can liquidate part of your collateral to repay your debt, with a penalty. Keep a comfortable buffer.</p>"
+        ? "<p class=\"small warn\">Health factor below 1.0 = liquidation. Keep a buffer.</p>"
         : "");
   }
 
@@ -496,7 +493,7 @@
       renderPosition();
       scheduleRender();
     } catch (e) {
-      marketEl.innerHTML = "<p class=\"small warn\">Couldn't load Aave market data from Base right now. Check your connection and reopen the Earn tab.</p>";
+      marketEl.innerHTML = "<p class=\"small warn\">Couldn't load markets. Reopen the Earn tab.</p>";
     }
   }
 

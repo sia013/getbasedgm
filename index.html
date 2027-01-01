@@ -169,35 +169,107 @@
   .posBtn{border:1px solid var(--line);background:var(--inputBg);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:900;font-size:13px}
   .posBtn:disabled{opacity:.5;cursor:not-allowed}
   .posBtn.danger{color:var(--bad)}
+
+  /* ===== App shell (sidebar + topbar + bottom nav) ===== */
+  .shell{display:flex;min-height:100vh}
+  .sidebar{width:252px;flex:0 0 252px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+    padding:24px 16px 18px;background:var(--card);border-right:1px solid var(--line);backdrop-filter:blur(10px);z-index:20}
+  .sidebar .brand{font-size:21px;padding:2px 8px}
+  .brandName{display:flex;flex-direction:column;line-height:1.15}
+  .brandName small{font-size:12px;color:var(--muted);font-weight:700}
+  .sideNav{display:flex;flex-direction:column;gap:6px;margin-top:30px}
+  .sideNav .tab{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border-radius:14px;font-size:16px;flex:none}
+  .sideNav .tab svg{width:21px;height:21px;flex:0 0 21px}
+  .sideNav .tab:hover{background:var(--inputBg);color:var(--ink)}
+  .sideNav .tab.active{background:linear-gradient(180deg,#ffd166,var(--sun) 55%,var(--sun2));color:#5b2d00;box-shadow:0 8px 20px #fb850044}
+  .sideFoot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px;font-size:14px;font-weight:800}
+  .sideFoot a{color:var(--muted);text-decoration:none}
+  .sideFoot a:hover{color:var(--base)}
+  .mainCol{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:14px 28px;background:var(--tabsBg);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+  .topbar h1{font-size:24px;letter-spacing:-.01em}
+  .topBrand{display:none;align-items:center;gap:9px;font-weight:900}
+  .content{width:100%;max-width:1060px;margin:0 auto;padding:26px 26px 44px}
+  .bottomNav{display:none}
+  .card{box-shadow:0 10px 28px #7a4d0014}
+  .gmHero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:26px;padding:30px}
+  .gmHero h2{font-size:clamp(38px,6vw,60px);line-height:.98;margin:0;font-weight:950;letter-spacing:-.03em;text-transform:none;color:var(--ink)}
+  .gmHero h2 .blue{color:var(--base)}
+  .gmHero .sub{margin:12px 0 0;font-size:17px}
+  .gmHero .sunWrap{margin:0}
+  .gmHero #gmBtn{width:min(230px,58vw);font-size:clamp(48px,10vw,72px)}
+  .gmHero .hint{text-align:left;margin:14px 0 0}
+  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+  .twoCol section.card{margin-top:0}
+  .marketGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .marketCard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .marketCard .sym{font-size:19px;font-weight:950}
+  .marketCard .price{color:var(--muted);font-size:13px;margin-top:2px}
+  .marketCard .apyRow{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+  .marketCard .apyK{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .marketCard .apyV{font-size:21px;font-weight:950;color:var(--ok)}
+  .marketCard .apyV.borrow{color:var(--sun2)}
+  .marketCard .meta{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);line-height:1.65}
+  .poolBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .poolBtn{border-radius:16px;padding:16px 10px;font-size:15px}
+  .swapCard{margin-top:0}
+  .earnWrap{margin-top:0;max-width:900px}
+  .sectionTitle{font-size:20px;margin:26px 0 4px;font-weight:950}
+  @media(max-width:860px){
+    .sidebar{display:none}
+    .topbar{padding:12px 16px}
+    .topbar h1{display:none}
+    .topBrand{display:flex}
+    .content{padding:18px 14px 104px}
+    .gmHero{grid-template-columns:1fr;text-align:center;padding:24px 18px;justify-items:center}
+    .gmHero .hint{text-align:center}
+    .twoCol{grid-template-columns:1fr}
+    .bottomNav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:30;gap:4px;
+      background:var(--card);border:1px solid var(--line);border-radius:22px;padding:7px;backdrop-filter:blur(12px);box-shadow:0 14px 34px #2b160033}
+    .bottomNav .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:16px;font-size:12px}
+    .bottomNav .tab svg{width:21px;height:21px}
+    .bottomNav .tab.active{background:linear-gradient(180deg,#ffd166,var(--sun) 55%,var(--sun2));color:#5b2d00}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand"><span class="dot" aria-hidden="true"></span> GM <span class="badge">on Base</span></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot" aria-hidden="true"></span><span class="brandName">GM Hub<small>on Base</small></span></div>
+    <nav class="sideNav" role="tablist" aria-label="App sections">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-panel="panel-gm" data-title="GM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>GM</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-swap" data-title="Swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg><span>Swap</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-earn" data-title="Earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 5 6c0 4 3 7 7 7z"/><path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7z"/></svg><span>Earn</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-liq" data-title="Liquidity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11z"/></svg><span>Liquidity</span></button>
+    </nav>
+    <div class="sideFoot">
+      <a href="https://basescan.org/address/0x252d1b8e53e3098607f53402f0616a6c63c66b97" target="_blank" rel="noopener noreferrer">Contract ↗</a>
+      <a href="https://github.com/sia013/getbasedgm" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </aside>
+  <div class="mainCol">
+  <header class="topbar">
+    <div class="topBrand"><span class="dot" aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#ffe29a,var(--sun) 55%,var(--sun2))"></span> GM Hub</div>
+    <h1 id="pageTitle">GM</h1>
     <div class="headerBtns">
       <button id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
       <button class="walletBtn" id="walletBtn" type="button">Connect wallet</button>
     </div>
   </header>
+  <div class="content">
 
-  <nav class="tabs" role="tablist" aria-label="App sections">
-    <button class="tab active" type="button" role="tab" aria-selected="true" data-panel="panel-gm">☀️ GM</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-swap">Swap</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-earn">Earn</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-liq">Liquidity</button>
-  </nav>
-
-  <main class="panel active" id="panel-gm">
-  <div class="hero">
-    <h1>GM, <span class="blue">Base.</span></h1>
-    <p class="sub">One tap, one onchain GM, every day. Connect your wallet and tap the sun to say GM on Base mainnet.</p>
+  <section class="panel active" id="panel-gm">
+  <div class="card gmHero">
+    <div>
+      <h2>GM, <span class="blue">Base.</span></h2>
+      <p class="sub">One onchain GM a day. Tap the sun.</p>
+      <p class="hint">Once per UTC day · streak onchain · tiny network fee</p>
+    </div>
+    <div class="sunWrap">
+      <button id="gmBtn" type="button" aria-label="Say GM on Base">GM</button>
+    </div>
   </div>
-
-  <div class="sunWrap">
-    <button id="gmBtn" type="button" aria-label="Say GM on Base">GM</button>
-  </div>
-  <p class="hint">A GM calls the GM contract on Base — once per UTC day, streak tracked onchain. You only pay a tiny Base network fee.</p>
 
   <div class="status" id="status" role="status" aria-live="polite"></div>
 
@@ -210,12 +282,12 @@
     <div class="card">
       <h2>Your streak</h2>
       <div class="big"><span id="streak">0</span> <span style="font-size:20px">days</span></div>
-      <p class="small" id="streakNote">Connect your wallet to start your streak.</p>
+      <p class="small" id="streakNote">Connect wallet to start.</p>
     </div>
     <div class="card">
       <h2>Your GMs</h2>
       <div class="big" id="total">0</div>
-      <p class="small" id="totalNote">Total GMs from this wallet, saved in this browser.</p>
+      <p class="small" id="totalNote">From this wallet.</p>
     </div>
     <div class="card">
       <h2>Wallet</h2>
@@ -224,34 +296,31 @@
     </div>
   </div>
 
+  <div class="twoCol">
   <section class="card">
-    <h2>Your recent GMs</h2>
-    <p class="small">This list is stored locally in your browser on this device — every GM itself is a real, public transaction on Base.</p>
-    <ul class="feed" id="feed"></ul>
-    <p class="small" id="feedEmpty">No GMs yet. Tap the sun and be the first sunrise.</p>
-  </section>
-
-  <section class="card">
-    <h2>Global GM feed</h2>
-    <p class="small" id="globalNote">Loading GMs from Base builders everywhere…</p>
+    <h2>Global feed</h2>
+    <p class="small" id="globalNote">Loading…</p>
     <ul class="feed" id="globalFeed"></ul>
+    <h2 style="margin-top:22px">Your recent GMs</h2>
+    <ul class="feed" id="feed"></ul>
+    <p class="small" id="feedEmpty">No GMs yet.</p>
   </section>
 
   <section class="card">
     <h2>Leaderboard</h2>
-    <p class="small">Ranked by total verified GMs. Streaks count UTC days. Every entry is checked onchain before it counts.</p>
     <table class="board" id="board" style="display:none">
       <thead><tr><th>#</th><th>Wallet</th><th class="num">GMs</th><th class="num">Streak</th></tr></thead>
       <tbody id="boardBody"></tbody>
     </table>
-    <p class="small" id="boardEmpty">No verified GMs on the board yet.</p>
+    <p class="small" id="boardEmpty">No verified GMs yet.</p>
   </section>
-  </main>
+  </div>
+  </section>
 
-  <main class="panel" id="panel-swap">
+  <section class="panel" id="panel-swap">
     <section class="card swapCard" aria-label="Swap tokens on Base via Uniswap">
       <h2>Swap</h2>
-      <p class="small">Swap major tokens on Base through Uniswap v3 pools. Start with a small amount to test.</p>
+      <p class="small">Via Uniswap v3 on Base.</p>
 
       <div class="swapBox">
         <label for="fromAmt">You pay</label>
@@ -280,7 +349,7 @@
         <button class="slipBtn" type="button" data-slip="1">1%</button>
         <input id="slipCustom" type="number" min="0.01" max="5" step="0.1" placeholder="Custom %" aria-label="Custom slippage percent">
       </div>
-      <p class="small warn" id="slipWarn" style="display:none;margin-top:8px">High slippage: you may receive noticeably less than the estimate. Only continue if you understand why.</p>
+      <p class="small warn" id="slipWarn" style="display:none;margin-top:8px">High slippage — you may receive much less.</p>
 
       <div class="quoteBox" id="quoteBox" style="display:none">
         <div class="row"><span class="k">Minimum received</span><span class="v" id="qMin">—</span></div>
@@ -293,24 +362,19 @@
       <button id="swapBtn" type="button">Connect wallet</button>
       <div class="swapStatus" id="swapStatus" role="status" aria-live="polite"></div>
 
-      <p class="disclosure">
-        Swaps execute directly on <strong>Uniswap v3</strong> contracts on Base — this app is non-custodial and never holds your tokens; you sign every step in your own wallet.
-        Token approvals, when needed, are for the <strong>exact amount</strong> of this swap only, never unlimited.
-        Prices move: the estimate can change before your transaction confirms, and the minimum received above is your protection.
-        This is not financial advice.
-      </p>
+      <p class="disclosure">Non-custodial · exact-amount approvals only · not financial advice.</p>
     </section>
-  </main>
+  </section>
 
-  <main class="panel" id="panel-earn">
+  <section class="panel" id="panel-earn">
     <section class="card earnWrap" aria-label="Lend and borrow on Base via Aave">
-      <h2>Earn 🌱</h2>
-      <p class="small">Supply assets to earn yield, or borrow against your collateral — through <strong>Aave V3</strong> on Base. Start with a tiny amount to test.</p>
+      <h2>Earn</h2>
+      <p class="small">Lend &amp; borrow via Aave V3 on Base.</p>
 
       <div id="earnMarkets" style="margin-top:14px"><p class="small">Loading Aave markets from Base…</p></div>
 
-      <h2 style="font-size:20px;margin-top:24px">Your position</h2>
-      <div id="earnPosition" style="margin-top:8px"><p class="small">Connect your wallet to see your Aave position.</p></div>
+      <h2 class="sectionTitle">Your position</h2>
+      <div id="earnPosition" style="margin-top:8px"><p class="small">Connect wallet.</p></div>
 
       <div class="earnActions" role="tablist" aria-label="Aave action">
         <button class="earnActionBtn active" type="button" data-action="supply">Supply</button>
@@ -334,19 +398,14 @@
       <button id="earnBtn" type="button">Connect wallet</button>
       <div class="swapStatus" id="earnStatus" role="status" aria-live="polite"></div>
 
-      <p class="disclosure">
-        Funds go <strong>directly to Aave V3 contracts</strong> on Base — this app is non-custodial and never holds your assets; you sign every step in your own wallet.
-        Approvals, when needed, are for the <strong>exact amount</strong> only, never unlimited.
-        <strong>Borrowing creates debt that grows with interest.</strong> If your health factor falls below 1.0, Aave can liquidate part of your collateral to repay the debt, with a penalty — this app blocks actions that would push it below 1.1 and warns below 1.5, but prices can still move against you after you borrow.
-        Supply and borrow APYs are variable. This is not financial advice.
-      </p>
+      <p class="disclosure">Non-custodial · exact-amount approvals only. Borrowing = debt + interest; health factor below 1.0 can be liquidated. APYs variable · not financial advice.</p>
     </section>
-  </main>
+  </section>
 
-  <main class="panel" id="panel-liq">
+  <section class="panel" id="panel-liq">
     <section class="card earnWrap" aria-label="Add liquidity on Base via Uniswap">
-      <h2>Liquidity 💧</h2>
-      <p class="small">Provide liquidity to major <strong>Uniswap v3</strong> pools on Base and earn a share of swap fees. Positions here are <strong>full-range</strong> — simple and always in range, but they earn less than concentrated positions. Start with a tiny amount to test.</p>
+      <h2>Liquidity</h2>
+      <p class="small">Uniswap v3 · full-range positions.</p>
 
       <div class="poolBtns" id="liqPools" role="tablist" aria-label="Pool"></div>
       <div id="liqPoolInfo" style="margin-top:14px"><p class="small">Loading pool from Base…</p></div>
@@ -367,7 +426,7 @@
         </div>
         <div class="balRow"><span id="liqBalB">Balance: —</span></div>
       </div>
-      <p class="small" style="margin-top:8px">Amounts are linked by the pool price — type in either box and the other fills in. The pool may use slightly less of one token; unused ETH is refunded in the same transaction.</p>
+      <p class="small" style="margin-top:8px">Amounts auto-link by pool price.</p>
 
       <div class="slipRow">
         <strong>Slippage</strong>
@@ -381,22 +440,25 @@
       <button id="liqBtn" type="button">Connect wallet</button>
       <div class="swapStatus" id="liqStatus" role="status" aria-live="polite"></div>
 
-      <h2 style="font-size:20px;margin-top:26px">Your positions</h2>
-      <div id="liqPositions"><p class="small">Connect your wallet to see your Uniswap v3 positions.</p></div>
+      <h2 class="sectionTitle">Your positions</h2>
+      <div id="liqPositions"><p class="small">Connect wallet.</p></div>
 
-      <p class="disclosure">
-        Liquidity goes <strong>directly into Uniswap v3 pools</strong> on Base — this app is non-custodial and never holds your tokens; you sign every step in your own wallet, and your position is an NFT in your wallet.
-        Approvals, when needed, are for the <strong>exact amount</strong> only, never unlimited.
-        <strong>Impermanent loss:</strong> if the price moves, your position can be worth less than simply holding the two tokens — fees may or may not make up for it. Full-range positions stay in range at any price, but the loss still applies and fee earnings are diluted.
-        This is not financial advice.
-      </p>
+      <p class="disclosure">Non-custodial · exact-amount approvals only. Impermanent loss: your position can underperform simply holding. Not financial advice.</p>
     </section>
-  </main>
+  </section>
 
   <footer>
-    GM on Base · Built by a Base builder, for the Base community. · <a href="https://basescan.org/address/0x252d1b8e53e3098607f53402f0616a6c63c66b97" target="_blank" rel="noopener noreferrer">Contract</a><br>
-    Never enter your seed phrase or private key anywhere — this app only asks your wallet to sign transactions.
+    GM Hub on Base · <a href="https://basescan.org/address/0x252d1b8e53e3098607f53402f0616a6c63c66b97" target="_blank" rel="noopener noreferrer">Contract</a> · <a href="https://github.com/sia013/getbasedgm" target="_blank" rel="noopener noreferrer">GitHub</a><br>
+    Never share your seed phrase or private key.
   </footer>
+  </div>
+  </div>
+  <nav class="bottomNav" role="tablist" aria-label="App sections">
+      <button class="tab active" type="button" role="tab" aria-selected="true" data-panel="panel-gm" data-title="GM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>GM</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-swap" data-title="Swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg><span>Swap</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-earn" data-title="Earn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 5 6c0 4 3 7 7 7z"/><path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7z"/></svg><span>Earn</span></button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-panel="panel-liq" data-title="Liquidity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11z"/></svg><span>Liquidity</span></button>
+  </nav>
 </div>
 
 <script>
@@ -467,14 +529,14 @@
     var streak = onchain ? Math.max(onchain.streak, computeStreak(s.days)) : computeStreak(s.days);
     document.getElementById("total").textContent = onchain ? Math.max(onchain.total, total) : total;
     document.getElementById("totalNote").textContent = onchain
-      ? "Total GMs from this wallet, tracked onchain by the GM contract."
-      : "Total GMs from this wallet, saved in this browser.";
+      ? "Tracked onchain."
+      : "From this wallet.";
     document.getElementById("streak").textContent = streak;
     document.getElementById("streakNote").textContent = !account
-      ? "Connect your wallet to start your streak."
+      ? "Connect wallet to start."
       : ((onchain ? onchain.hasGMedToday : s.days[todayKey()])
           ? "GM done for today (UTC). Next GM in " + utcCountdown() + "."
-          : "No GM yet today (UTC) — tap the sun.");
+          : "No GM yet today — tap the sun.");
     document.getElementById("walletAddr").textContent = account || "Not connected";
     walletBtn.textContent = account ? short(account) : "Connect wallet";
     var feed = document.getElementById("feed");
@@ -577,9 +639,11 @@
   document.querySelectorAll(".tab").forEach(function(tab){
     tab.addEventListener("click", function(){
       document.querySelectorAll(".tab").forEach(function(t){
-        t.classList.toggle("active", t === tab);
-        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+        var on = t.getAttribute("data-panel") === tab.getAttribute("data-panel");
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
       });
+      document.getElementById("pageTitle").textContent = tab.getAttribute("data-title") || "GM";
       document.querySelectorAll(".panel").forEach(function(p){
         p.classList.toggle("active", p.id === tab.getAttribute("data-panel"));
       });
@@ -593,7 +657,7 @@
       var res = await fetch("/api/gm", { headers: { "Accept": "application/json" } });
       var data = await res.json();
       if (!data.configured){
-        note.textContent = "Global feed is warming up — your GM still counts onchain, and your personal streak above is saved in this browser.";
+        note.textContent = "Feed warming up — your GM still counts onchain.";
         return;
       }
       note.textContent = data.stats.totalGms + " verified GMs from " + data.stats.uniqueWallets + " wallet" + (data.stats.uniqueWallets === 1 ? "" : "s") + " on Base.";
@@ -630,7 +694,7 @@
       document.getElementById("board").style.display = data.leaderboard.length ? "table" : "none";
       document.getElementById("boardEmpty").style.display = data.leaderboard.length ? "none" : "block";
     } catch(e){
-      note.textContent = "Couldn't load the global feed right now — your GM still counts onchain.";
+      note.textContent = "Couldn't load feed.";
     }
   }
 

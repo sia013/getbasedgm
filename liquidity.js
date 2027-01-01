@@ -413,11 +413,11 @@
   function renderPositions() {
     var acct = account();
     if (!acct) {
-      posEl.innerHTML = "<p class=\"small\">Connect your wallet to see your Uniswap v3 positions.</p>";
+      posEl.innerHTML = "<p class=\"small\">Connect wallet.</p>";
       return;
     }
     if (!positions.length) {
-      posEl.innerHTML = "<p class=\"small\">No Uniswap v3 positions in this wallet yet. Add liquidity above and your position NFT will appear here.</p>";
+      posEl.innerHTML = "<p class=\"small\">No positions yet.</p>";
       return;
     }
     posEl.innerHTML = "";
